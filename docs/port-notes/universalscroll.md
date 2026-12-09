@@ -151,3 +151,58 @@
 2. 只在工作台周围 5×5×5 范围内生效（与原版卷轴一致），不是全图/全局解锁。
 3. 不消耗、不消失；破坏后按 loot table 掉落自身。
 
+## 7. 天幕片源扩展与三套服务端活动（2026-11-15）
+
+### 7.1 视频源的现实边界（先明确做不到什么）
+- JDK 与 Minecraft 1.21.1 都没有 H.264/HEVC 解码器，所以“客户端直接拉一个 mp4/直播 URL 实时解码”在本工程内无法实现，本附属不提供、也不假装提供。
+- 采用的播放载体仍是 TSS2 帧包：`int magic("TSS2") / width / height / frameCount / fps / (frameCount+1) 个绝对偏移 / JPEG 帧`，小端，和历史 `frames.bin` 完全一致，旧文件可直接当外部片源使用。
+- 两条真正可跑的路线：
+  1. **帧包路线（默认）**：片源为 `config/universalscroll/skyscreen/*.tss2`，文件名即片源 id；也可在客户端配置 `remote_sources` 里填 TSS2 直链，预览态选中时异步下载进 `cache/` 并缓存，演出期间零流量。
+  2. **ffmpeg 路线（可选）**：客户端命令 `/skyscreen convert <名称> <本地文件|http(s) URL>` 调本机 ffmpeg 一次性转码（固定 960×510、fps=12、MJPEG，保持比例、黑边填充），Java 侧自行封成 TSS2 写入配置目录。做了“一次性离线转码”而不是边解码边播放：避免逐帧进程 I/O 抖动，产物可复用、可分发，播放端只保留一条解码路径。
+- 本机实测环境没有安装 ffmpeg，因此 ffmpeg 路线只做了代码路径与失败回退（启动失败/非零退出码/超时都会给出明确提示，不产生半个坏包），转码结果未在本机实测。
+
+### 7.2 客户端片源层（新增/改写）
+| 文件 | 作用 |
+|---|---|
+| `client/SkyPack.java` | TSS2 解析与校验（分辨率必须 960×510、帧率 1..60、偏移单调且在文件内、末偏移等于文件长度）；内置片源读进堆，外部片源只留偏移表 + `FileChannel` 逐帧读 |
+| `client/SkyClips.java` | 片源注册表：扫描配置目录与 cache、合并 `remote_sources`、异步加载与下载（上限、超时、失败原因）、`ids()/status()/describe()` |
+| `client/SkyScreenVideo.java` | 每个片源一张 `DynamicTexture` + 一个 `ParticleRenderType` 批次，后台线程按播放头预取 6 帧、缓存 10 帧，主线程只做像素上传 |
+| `client/SkyScreenShow.java` | 每场演出绑定片源 id 与帧率，按片源时长驱动解码；缺片源时回退内置片源并给玩家提示 |
+| `client/SkyCellParticle.java` | 渲染类型改为按片源取（`SkyScreenShow.clipOf(showId)`），首帧未就绪时不画 |
+| `client/SkyConverter.java` | ffmpeg 一次性转码 + 封包（`.part` 写完再原子改名） |
+| `client/SkyCommand.java` | 客户端命令 `/skyscreen sources|reload|convert|status` |
+| `client/ClientConfig.java` | `video_dir / remote_sources / ffmpeg_path / max_download_mb / max_pack_mb / convert_timeout_seconds` |
+
+- 为什么外部片源不整体读进堆、也不用 mmap：mmap 在 Windows 上会把文件锁住，玩家就没法在游戏运行时替换片源；逐帧 `FileChannel` 读 56 KB 的开销在 12 fps 下可以忽略。
+- 为什么每个片源单独一个渲染批次：粒子引擎按 `ParticleRenderType` 分批并绑定纹理，想同时播两部不同片子就必须落在不同批次；回收按最近使用时间 + 同时最多 4 张纹理。
+
+### 7.3 网络与校验
+- `SkyScreenPayload` 增加 `videoId`、`durationTicks`（服务端 → 客户端：哪部片子 + 摆在哪 + 多长）。
+- `SkyScreenAdjustPayload` 增加 `videoId`、`durationTicks`（客户端 → 服务端：预览里确认的最终几何与片源）。
+- 服务端校验：片源 id 必须匹配 `[a-z0-9_.-]{1,48}`，否则回退 `builtin`；时长夹在 100..36000 tick（5 秒~30 分钟）；幕布中心与玩家眼睛距离必须在 `MIN_DISTANCE-1`..`MAX_DISTANCE+20` 之间；两根轴必须非退化并归一化。
+- 时长由选片方提供（它知道片源里有多少帧），服务端只做夹紧，避免两端各算一遍导致散场时间不同步。
+
+### 7.4 露天影院之夜（`logic/CinemaEvent` + `logic/CinemaCommand` + `item/CinemaTicketItem`）
+- 状态机 `IDLE → VOTING → PLAYING → IDLE`，**每秒**检查一次；投票是 `Map<UUID, 片源id>`，可改票，开演那一刻统计一次；平票按片单顺序取靠前的。
+- 命令：`/cinema vote <序号或片源id>`、`/cinema status`、`/cinema start [秒]`（权限 2）、`/cinema stop`（权限 2）。
+- 开演复用 `SkyScreenTrigger.broadcast`：幕布中心、朝向、尺寸全部来自服务端配置，观众朝向 `facing_yaw`，法线朝观众，右轴 = 上 × 法线（保证不镜像）。
+- 散场：在幕布半径 `audience_radius` 内的玩家各得一张 `universalscroll:cinema_ticket`（背包满则掉落）。
+- 服务端配置 `universalscroll-server.toml`：`cinema.enabled / auto_start / auto_time / vote_seconds / films / dimension / x / y / z / facing_yaw / scale / audience_radius / souvenir`。
+- `films` 条目格式为 `片源id:时长秒`，因为服务端拿不到客户端片源包，无法自行得知片长。
+
+### 7.5 午夜彩蛋（`logic/MidnightEgg`）
+- 判定：世界时间落在 `[18000, 18020)`（每秒检查一次），同一世界每个游戏日只判定一次；同一世界内 `alone_radius` 格内没有第二名玩家；每名玩家还有独立的现实时间冷却 `cooldown_minutes`。
+- 表现：给本人挂 `universalscroll:vertigo`（时长 `duration_ticks`），并**只向本人**发送标题/副标题/时间轴与一条 `ClientboundSoundPacket`。没有调用任何会广播的 API，旁边的玩家既看不到也听不到。
+
+### 7.6 鸭鸭军团（`logic/DuckLegion`）
+- 每 4 tick 跨维度统计所有玩家头盔槽是否为 `universalscroll:duck_headwear`；达到 `threshold` 且距上次触发超过 `cooldown_seconds` 才触发。
+- “合唱版”：不是另一段录音，而是把同一句 `SAKURA_VOICE` 按三个声部（0.86 / 1.0 / 1.26）错开 0/4/8 tick，各自在该玩家头顶播放，并给每个人发音符粒子。声源分散在各人位置，听感是轮唱而不是一个人叠三层。
+- 全服播报“鸭鸭军团集结完毕（n 只）：名单”。
+
+### 7.7 已知限制
+1. 服务端与客户端都拿不到对方的片源列表：多人时若某客户端缺少服务端片单里的片源，会回退内置片源并在动作栏提示，位置/时长不变，只是内容不同。
+2. `/skyscreen convert` 在“命令所在端”执行：单人游戏就是本机；专用服务端上转出的片源需要人工分发到各客户端。
+3. 外部片源质量取决于转码参数：固定 960×510 / 12 fps / MJPEG `-q:v 4`，默认上限 30 分钟、21600 帧、单包 400 MB。低于 12 fps 的源会被重复帧，高于 12 fps 的源会被丢帧，没有音轨（天幕历史上就只有画面）。
+
+
+
