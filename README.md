@@ -54,6 +54,8 @@ modid 与游戏内注册名保持不变，以兼容既有存档。
 | extraholopage | extraholopage | 6.9.0-1.2.13 | 已移植 | 扩展 Tetra 全息界面（额外页面、图标） |
 | fluxoftetra | fluxoftetra | 6.9.0-1.0.3-fix | 已移植 | Flux 能量与 Tetra 工具行为联动 |
 | geotetraarmor | geotetraarmor | 6.9.0-1.0.4-fix | 已移植 | 用 GeckoLib 为模块化盔甲提供 3D 模型 |
+| jeitetra | jeitetra | 6.9.0-1.2.2.1 | 已移植 | 在 JEI 中显示 Tetra 配方与材料信息 |
+| more_mod_tetra | more_mod_tetra | 2.4.22 | 已移植 | 大量新增材料、模块与特性 |
 | morerequirement | morerequirement | 1.2.2 | 已移植 | 为 Tetra 图纸增加更多条件类型 |
 | simplejadetetra | simplejadetetra | 6.9.0-1.0.0 | 已移植 | 在 Jade 提示中显示 Tetra 工具信息 |
 | tetracelium | tetracelium | 1.3.1 | 已移植 | Tetra 与 Celium 材料/模块的联动扩展 |
@@ -61,12 +63,14 @@ modid 与游戏内注册名保持不变，以兼容既有存档。
 | tetrajs | tetrajs | 2001-6.9.0-1.0.2 | **已放弃** | KubeJS 脚本接口（KubeJS 2101 类型冲突） |
 | tetra_modify_core | tetra_modify_core | 6.9.0-1.0.10 | 已移植 | 通过 mixin 修改 Tetra 核心行为 |
 | tetratic_combat_expanded | tetratic_combat_expanded | 2.8.3 | 已移植 | 扩展 Tetra 战斗（Better Combat、武器属性） |
+| tetrawear | tetrawear | 1.0.0 | 已移植 | 温度与穿戴装备联动扩展 |
 | tetrawhetstone | tetrawhetstone | 1.1.0 | 已移植 | 磨刀石物品与相关机制 |
 | tetra_addition | tetra_addition | 6.9.0-1.1 | 已移植 | 追加 Tetra 内容，附 KubeJS 可选集成 |
 | tetra_attribute_rebalancing | tetra_attribute_rebalancing | 6.9.0-1.0.0-PrecisionFix | 已移植 | 重平衡 Tetra 属性数值 |
 | tetra_data_kubejs | tetra_data_kubejs | 1.3.2 | **已放弃** | 用 KubeJS 提供 Tetra 数据（同上冲突） |
 | tetra_gateways | tetra_gateways | 6.9.0-1.0.0 | 已移植 | 与 Gateways to Eternity 联动 |
 | tetra_inherit_enchant | tetra_inherit_enchant | 6.9.0-1.0.0 | 已移植 | 模块替换时继承附魔 |
+| tetra_insight | tetra_insight | 0.1.6 | 已移植 | 改进 Tetra 界面可发现性与材料说明 |
 | tetra_material_overhaul | tetra_material_overhaul | 6.9.0-1.0.1 | 已移植 | 材料系统大修 |
 | tetra_over_honing | tetra_over_honing | 6.9.0-1.0.1-fix | 已移植 | 扩展淬炼/强化上限 |
 | tetra_view | tetra_view | 6.9.0-1.0.2 | 已移植 | 工具信息/视图显示调整 |

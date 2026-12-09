@@ -24,6 +24,8 @@
 | extraholopage | `_yi_ran_` | <https://github.com/yiran1457/ExtraHoloPage> | `GNU LGPL 3.0` |
 | fluxoftetra | `_yi_ran_` | <https://github.com/yiran1457/FluxOfTetra> | `APGL 3.0` |
 | geotetraarmor | `_yi_ran_` | <https://github.com/yiran1457/GeoTetraArmor> | `LGPL 3.0` |
+| jeitetra | `_yi_ran_` | 未记录 | `All Rights Reserved` |
+| more_mod_tetra | `Inolia Zaicek` | 未记录 | `LGPL-2.1` |
 | morerequirement | `_yi_ran_` | <https://github.com/yiran1457/MoreRequirement> | `LGPL 3.0` |
 | simplejadetetra | `_yi_ran_` | 未找到 | `All Rights Reserved` |
 | tetracelium | `Mickelus` | 未找到 | `ARR` |
@@ -31,12 +33,14 @@
 | tetrajs | `_yi_ran_` | <https://github.com/yiran1457/Tetra-JS> | `LGPL 3.0` |
 | tetra_modify_core | `_yi_ran_` | <https://github.com/yiran1457/TetraModifyCore> | `All Rights Reserved` |
 | tetratic_combat_expanded | `Firelight Studios (BluSpring, Kiran), Smartin, Ace` | 未记录 | `MiT` |
+| tetrawear | `Mickelus` | 未记录 | `ARR` |
 | tetrawhetstone | `hp` | 未找到 | `All Rights Reserved` |
 | tetra_addition | `_yi_ran_` | <https://github.com/yiran1457/tetra_addition> | `GPL-3.0-or-later` |
 | tetra_attribute_rebalancing | `YourNameHere, OtherNameHere` | <https://github.com/yiran1457/Tetra-Attribute-Rebalancing> | `All Rights Reserved` |
 | tetra_data_kubejs | （空） | 未找到 | `All Rights Reserved` |
 | tetra_gateways | `hp` | 未找到 | `All Rights Reserved` |
 | tetra_inherit_enchant | `_yi_ran_` | 待确认（候选：TetraExtend-Enchant / TetraInherit-Improvement） | `All Rights Reserved` |
+| tetra_insight | `SSWTLZZ` | 未记录 | `MIT` |
 | tetra_material_overhaul | `_yi_ran_` | <https://github.com/yiran1457/Tetra-Material-Overhaul> | `LGPL 3.0` |
 | tetra_over_honing | `_yi_ran_` | <https://github.com/yiran1457/TetraOverHoning> | `LGPL 3.0` |
 | tetra_view | `_yi_ran_` | <https://github.com/yiran1457/Tetra-View> | `LGPL 3.0` |
